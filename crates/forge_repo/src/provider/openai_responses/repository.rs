@@ -420,7 +420,10 @@ fn responses_endpoint_from_api_base(api_base: &Url) -> Url {
 }
 
 fn is_codex_responses_lite(provider: &Provider<Url>, model: &ModelId) -> bool {
-    provider.id == forge_domain::ProviderId::CODEX && model.as_str() == "gpt-5.6-luna"
+    // Luna models are served through the Codex Responses Lite wire format.
+    // Match the family rather than a single version so GPT-6 Luna and future
+    // Luna releases keep working.
+    provider.id == forge_domain::ProviderId::CODEX && model.as_str().ends_with("-luna")
 }
 
 fn add_codex_responses_lite_headers(
@@ -1596,15 +1599,17 @@ mod tests {
             url_params: vec![],
             models: None,
         };
-        let mut fixture = HeaderMap::new();
+        for model in ["gpt-5.6-luna", "gpt-6-luna"] {
+            let mut fixture = HeaderMap::new();
 
-        add_codex_responses_lite_headers(&mut fixture, &provider, &ModelId::from("gpt-5.6-luna"));
+            add_codex_responses_lite_headers(&mut fixture, &provider, &ModelId::from(model));
 
-        let actual = fixture
-            .get(CODEX_RESPONSES_LITE_HEADER)
-            .and_then(|value| value.to_str().ok());
-        let expected = Some("true");
-        assert_eq!(actual, expected);
+            let actual = fixture
+                .get(CODEX_RESPONSES_LITE_HEADER)
+                .and_then(|value| value.to_str().ok());
+            let expected = Some("true");
+            assert_eq!(actual, expected, "model {}", model);
+        }
     }
 
     #[test]

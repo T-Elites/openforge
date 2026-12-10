@@ -7,6 +7,7 @@ mod event;
 mod google;
 #[cfg(test)]
 mod mock_server;
+mod models_dev;
 mod openai;
 mod openai_responses;
 mod opencode;

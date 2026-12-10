@@ -16,7 +16,7 @@ use crate::provider::openai_responses::OpenAIResponsesResponseRepository;
 
 /// OpenCode provider that routes to different backends based on model:
 /// - Claude models (claude-*) -> Anthropic endpoint
-/// - GPT-5 models (gpt-5*) -> OpenAIResponses endpoint
+/// - GPT-5 and newer models (gpt-5*, gpt-6*) -> OpenAIResponses endpoint
 /// - Gemini models (gemini-*) -> Google endpoint
 /// - Others (GLM, MiniMax, Kimi, etc.) -> OpenAI endpoint
 ///
@@ -47,7 +47,7 @@ impl<F: HttpInfra + EnvironmentInfra<Config = forge_config::ForgeConfig> + Sync>
 
         if model_str.starts_with("claude-") {
             OpenCodeBackend::Anthropic
-        } else if model_str.starts_with("gpt-5") {
+        } else if model_str.starts_with("gpt-5") || model_str.starts_with("gpt-6") {
             OpenCodeBackend::OpenAIResponses
         } else if model_str.starts_with("gemini-") {
             OpenCodeBackend::Google
@@ -161,7 +161,7 @@ mod tests {
     fn get_backend_for_test(model_id: &str) -> OpenCodeBackend {
         if model_id.starts_with("claude-") {
             OpenCodeBackend::Anthropic
-        } else if model_id.starts_with("gpt-5") {
+        } else if model_id.starts_with("gpt-5") || model_id.starts_with("gpt-6") {
             OpenCodeBackend::OpenAIResponses
         } else if model_id.starts_with("gemini-") {
             OpenCodeBackend::Google
@@ -197,6 +197,10 @@ mod tests {
         );
         assert_eq!(
             get_backend_for_test("gpt-5.1-codex"),
+            OpenCodeBackend::OpenAIResponses
+        );
+        assert_eq!(
+            get_backend_for_test("gpt-6.2-sol"),
             OpenCodeBackend::OpenAIResponses
         );
 

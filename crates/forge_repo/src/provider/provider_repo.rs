@@ -718,6 +718,37 @@ mod tests {
     }
 
     #[test]
+    fn test_models_dev_provider_sources() {
+        let configs = get_provider_configs();
+
+        for (provider_id, expected_url) in [
+            (
+                ProviderId::OPENAI,
+                "https://models.dev/experimental/v2.0/providers/openai.json",
+            ),
+            (
+                ProviderId::CODEX,
+                "https://models.dev/experimental/v2.0/providers/openai-codex.json",
+            ),
+            (
+                ProviderId::CLAUDE_CODE,
+                "https://models.dev/experimental/v2.0/providers/anthropic.json",
+            ),
+        ] {
+            let config = configs
+                .iter()
+                .find(|config| config.id == provider_id)
+                .expect("provider should be configured");
+
+            let actual = match config.models.as_ref().expect("models should be present") {
+                Models::Url(url) => url.as_str(),
+                other => panic!("expected models.dev URL, got {other:?}"),
+            };
+            assert_eq!(actual, expected_url);
+        }
+    }
+
+    #[test]
     fn test_vertex_ai_config() {
         let configs = get_provider_configs();
         let config = configs
@@ -744,6 +775,16 @@ mod tests {
         // Verify both auth methods are supported
         assert!(config.auth_methods.contains(&AuthMethod::ApiKey));
         assert!(config.auth_methods.contains(&AuthMethod::GoogleAdc));
+
+        match config.models.as_ref().expect("models should be present") {
+            Models::Url(model_url) => {
+                assert_eq!(
+                    model_url,
+                    "https://models.dev/experimental/v2.0/providers/google-vertex.json?filter=gemini-"
+                );
+            }
+            other => panic!("expected models.dev URL, got {other:?}"),
+        }
     }
 
     #[test]
@@ -921,30 +962,15 @@ mod tests {
             config.url.as_str(),
             "https://api.neuralwatt.com/v1/chat/completions"
         );
-        // Neuralwatt exposes a non-standard /models schema, so models are
-        // hardcoded in provider.json instead of fetched from the URL.
+        // Neuralwatt's model metadata comes from the models.dev catalog.
         match config.models.as_ref().expect("models should be present") {
-            Models::Hardcoded(models) => {
-                assert!(
-                    models.iter().any(|m| m.id.as_str() == "glm-5.2"),
-                    "expected glm-5.2 to be present in hardcoded models"
-                );
-                assert!(
-                    models.iter().any(|m| m.id.as_str() == "qwen3.5-397b"),
-                    "expected qwen3.5-397b to be present in hardcoded models"
-                );
-                assert!(
-                    models.iter().any(|m| m.id.as_str() == "glm-5.2-flex"),
-                    "expected glm-5.2-flex to be present in hardcoded models"
-                );
-                assert!(
-                    models
-                        .iter()
-                        .any(|m| m.id.as_str() == "kimi-k2.7-code-flex"),
-                    "expected kimi-k2.7-code-flex to be present in hardcoded models"
+            Models::Url(model_url) => {
+                assert_eq!(
+                    model_url,
+                    "https://models.dev/experimental/v2.0/providers/neuralwatt.json"
                 );
             }
-            other => panic!("expected hardcoded models, got {other:?}"),
+            other => panic!("expected models.dev URL, got {other:?}"),
         }
     }
 
@@ -985,39 +1011,13 @@ mod tests {
         assert_eq!(config.url.as_str(), "https://api.meta.ai/v1/responses");
 
         match config.models.as_ref().expect("models should be present") {
-            Models::Hardcoded(models) => {
-                let model = models
-                    .iter()
-                    .find(|m| m.id.as_str() == "muse-spark-1.1")
-                    .expect("muse-spark-1.1 should be present in hardcoded models");
+            Models::Url(model_url) => {
                 assert_eq!(
-                    model.context_length,
-                    Some(1048576),
-                    "muse-spark-1.1 should have 1048576 context length"
-                );
-                assert_eq!(
-                    model.tools_supported,
-                    Some(true),
-                    "muse-spark-1.1 should support tools"
-                );
-                assert_eq!(
-                    model.supports_parallel_tool_calls,
-                    Some(true),
-                    "muse-spark-1.1 should support parallel tool calls"
-                );
-                assert_eq!(
-                    model.supports_reasoning,
-                    Some(true),
-                    "muse-spark-1.1 should support reasoning"
-                );
-                assert!(
-                    model
-                        .input_modalities
-                        .contains(&forge_app::domain::InputModality::Image),
-                    "muse-spark-1.1 should support image input"
+                    model_url,
+                    "https://models.dev/experimental/v2.0/providers/meta.json"
                 );
             }
-            other => panic!("expected hardcoded models, got {other:?}"),
+            other => panic!("expected models.dev URL, got {other:?}"),
         }
     }
 
@@ -1039,17 +1039,15 @@ mod tests {
             config.url.as_str(),
             "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1/chat/completions"
         );
-        // Alibaba Token Plan exposes an OpenAI-compatible endpoint but no
-        // capability metadata via /models, so models are hardcoded in
-        // provider.json.
+        // Alibaba Token Plan model metadata comes from models.dev.
         match config.models.as_ref().expect("models should be present") {
-            Models::Hardcoded(models) => {
-                assert!(
-                    models.iter().any(|m| m.id.as_str() == "qwen3.7-max"),
-                    "expected qwen3.7-max to be present in hardcoded models"
+            Models::Url(model_url) => {
+                assert_eq!(
+                    model_url,
+                    "https://models.dev/experimental/v2.0/providers/alibaba-token-plan.json"
                 );
             }
-            other => panic!("expected hardcoded models, got {other:?}"),
+            other => panic!("expected models.dev URL, got {other:?}"),
         }
     }
 
@@ -1068,16 +1066,15 @@ mod tests {
             config.url.as_str(),
             "https://api.moonshot.ai/v1/chat/completions"
         );
-        // Moonshot's /models endpoint omits capability metadata (modalities,
-        // reasoning, tool support), so models are hardcoded in provider.json.
+        // Moonshot model metadata comes from models.dev.
         match config.models.as_ref().expect("models should be present") {
-            Models::Hardcoded(models) => {
-                assert!(
-                    models.iter().any(|m| m.id.as_str() == "kimi-k3"),
-                    "expected kimi-k3 to be present in hardcoded models"
+            Models::Url(model_url) => {
+                assert_eq!(
+                    model_url,
+                    "https://models.dev/experimental/v2.0/providers/moonshotai.json"
                 );
             }
-            other => panic!("expected hardcoded models, got {other:?}"),
+            other => panic!("expected models.dev URL, got {other:?}"),
         }
     }
 
@@ -1095,16 +1092,15 @@ mod tests {
             config.url.as_str(),
             "https://api.kimi.com/coding/v1/chat/completions"
         );
-        // Kimi Code's /models endpoint omits capability metadata, so models are
-        // hardcoded using the platform's canonical model IDs (k3, etc.).
+        // Kimi Code model metadata comes from models.dev.
         match config.models.as_ref().expect("models should be present") {
-            Models::Hardcoded(models) => {
-                assert!(
-                    models.iter().any(|m| m.id.as_str() == "k3"),
-                    "expected k3 to be present in hardcoded models"
+            Models::Url(model_url) => {
+                assert_eq!(
+                    model_url,
+                    "https://models.dev/experimental/v2.0/providers/kimi-code-plan-global.json"
                 );
             }
-            other => panic!("expected hardcoded models, got {other:?}"),
+            other => panic!("expected models.dev URL, got {other:?}"),
         }
     }
 

@@ -29,6 +29,7 @@ impl ModelSpecificReasoning {
         let id = self.model_id.to_lowercase();
         if id.contains("opus-5")
             || id.contains("sonnet-5-5")
+            || id.contains("haiku-5-5")
             || id.contains("opus-4-8")
             || id.contains("48-opus")
             || id.contains("opus-4-7")
@@ -36,12 +37,13 @@ impl ModelSpecificReasoning {
             || id.contains("mythos")
             || id.contains("fable")
         {
-            // Opus 5.5, Sonnet 5.5, Opus 5 and Opus 4.8 share Opus 4.7's API
-            // contract: adaptive thinking only (legacy `budget_tokens`
-            // returns 400) and non-default sampling params (`temperature`/
-            // `top_p`/`top_k`) return 400. Sonnet 5.5 must be matched here,
-            // before the broader `sonnet-5` check below, since it also
-            // supports `xhigh` natively and must not be rewritten to `max`.
+            // Opus 5.5, Sonnet 5.5, Haiku 5.5, Opus 5 and Opus 4.8 share
+            // Opus 4.7's API contract: adaptive thinking only (legacy
+            // `budget_tokens` returns 400) and non-default sampling params
+            // (`temperature`/`top_p`/`top_k`) return 400. Sonnet 5.5 and
+            // Haiku 5.5 must be matched here, before the broader `sonnet-5`
+            // check below, since they also support `xhigh` natively and must
+            // not be rewritten to `max`.
             AnthropicModelFamily::AdaptiveOnly
         } else if id.contains("opus-4-6")
             || id.contains("46-opus")
@@ -264,6 +266,29 @@ mod tests {
 
             assert_eq!(actual, expected, "model {}", model);
         }
+    }
+
+    #[test]
+    fn test_haiku_5_5_drops_max_tokens_and_sampling_params() {
+        // Haiku 5.5 follows the same adaptive-thinking contract as Sonnet
+        // 5.5: no legacy budget and no non-default sampling params.
+        let fixture = fixture_context_with_sampling().reasoning(ReasoningConfig {
+            enabled: Some(true),
+            max_tokens: Some(8000),
+            effort: Some(Effort::XHigh),
+            exclude: Some(true),
+        });
+
+        let actual = ModelSpecificReasoning::new("claude-haiku-5-5").transform(fixture);
+
+        let expected = Context::default().reasoning(ReasoningConfig {
+            enabled: Some(true),
+            max_tokens: None,
+            effort: Some(Effort::XHigh),
+            exclude: Some(true),
+        });
+
+        assert_eq!(actual, expected);
     }
 
     #[test]

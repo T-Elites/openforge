@@ -4,7 +4,7 @@ use forge_app::domain::{
     ChatCompletionMessage, Context, Model, ModelId, ProviderResponse, ResultStream,
 };
 use forge_app::{EnvironmentInfra, HttpInfra};
-use forge_domain::{ChatRepository, Provider, ProviderId};
+use forge_domain::{ChatRepository, ModelSource, Provider, ProviderId};
 use forge_infra::CacacheStorage;
 use tokio::task::AbortHandle;
 use url::Url;
@@ -12,6 +12,7 @@ use url::Url;
 use crate::provider::anthropic::AnthropicResponseRepository;
 use crate::provider::bedrock::BedrockResponseRepository;
 use crate::provider::google::GoogleResponseRepository;
+use crate::provider::models_dev::{ModelsDevRepository, is_models_dev_url};
 use crate::provider::openai::OpenAIResponseRepository;
 use crate::provider::openai_responses::OpenAIResponsesResponseRepository;
 use crate::provider::opencode::OpenCodeZenResponseRepository;
@@ -21,6 +22,7 @@ use crate::provider::opencode::OpenCodeZenResponseRepository;
 pub struct ForgeChatRepository<F> {
     router: Arc<ProviderRouter<F>>,
     model_cache: Arc<CacacheStorage>,
+    models_dev_repo: ModelsDevRepository<F>,
     bg_refresh: BgRefresh,
 }
 
@@ -47,6 +49,11 @@ impl<F: EnvironmentInfra<Config = forge_config::ForgeConfig> + HttpInfra> ForgeC
             env.cache_dir().join("model_cache"),
             Some(model_cache_ttl_secs as u128),
         ));
+        let models_dev_cache = Arc::new(CacacheStorage::new(
+            env.cache_dir().join("models_dev_cache"),
+            None,
+        ));
+        let models_dev_repo = ModelsDevRepository::new(infra.clone(), models_dev_cache);
 
         Self {
             router: Arc::new(ProviderRouter {
@@ -58,6 +65,7 @@ impl<F: EnvironmentInfra<Config = forge_config::ForgeConfig> + HttpInfra> ForgeC
                 opencode_zen_repo,
             }),
             model_cache,
+            models_dev_repo,
             bg_refresh: BgRefresh::default(),
         }
     }
@@ -78,6 +86,15 @@ impl<F: EnvironmentInfra<Config = forge_config::ForgeConfig> + HttpInfra + Sync>
 
     async fn models(&self, provider: Provider<Url>) -> anyhow::Result<Vec<Model>> {
         use forge_app::KVStore;
+
+        // models.dev shards are the source of truth and must not go through
+        // the long-lived on-disk model cache. They are refreshed by
+        // `ModelsDevRepository` instead.
+        if let Some(ModelSource::Url(url)) = provider.models()
+            && is_models_dev_url(url)
+        {
+            return self.models_dev_repo.models(url).await;
+        }
 
         let cache_key = format!("models:{}", provider.id);
 
@@ -121,6 +138,16 @@ impl<F: EnvironmentInfra<Config = forge_config::ForgeConfig> + HttpInfra + Sync>
     }
 }
 
+/// Returns true when the model is served by OpenAI's Responses API.
+///
+/// GPT-5 was the first generation routed through Responses. Later generations
+/// (GPT-6 and beyond) follow the same contract, so the check must not be
+/// limited to a single version.
+fn is_openai_responses_model(model_id: &ModelId) -> bool {
+    let model_id = model_id.as_str().to_lowercase();
+    model_id.contains("gpt-5") || model_id.contains("gpt-6")
+}
+
 /// Routes chat and model requests to the correct provider backend.
 struct ProviderRouter<F> {
     openai_repo: OpenAIResponseRepository<F>,
@@ -140,8 +167,10 @@ impl<F: HttpInfra + EnvironmentInfra<Config = forge_config::ForgeConfig> + Sync>
     ) -> ResultStream<ChatCompletionMessage, anyhow::Error> {
         match provider.response {
             Some(ProviderResponse::OpenAI) => {
-                // Check if model is a Codex model
-                if model_id.as_str().contains("gpt-5")
+                // GPT-5 and newer OpenAI models are served by the Responses
+                // API. Keep the check family-based so new generations do not
+                // silently fall back to Chat Completions.
+                if is_openai_responses_model(model_id)
                     && (provider.id == ProviderId::OPENAI
                         || provider.id == ProviderId::GITHUB_COPILOT
                         || provider.id == ProviderId::CODEX)
@@ -214,5 +243,25 @@ impl Drop for BgRefresh {
                 handle.abort();
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use pretty_assertions::assert_eq;
+
+    use super::*;
+
+    #[test]
+    fn test_openai_responses_model_routing() {
+        let actual = [
+            is_openai_responses_model(&ModelId::new("gpt-5.6-luna")),
+            is_openai_responses_model(&ModelId::new("gpt-6.2-sol")),
+            is_openai_responses_model(&ModelId::new("gpt-6.1-terra")),
+            is_openai_responses_model(&ModelId::new("gpt-4o")),
+        ];
+        let expected = [true, true, true, false];
+
+        assert_eq!(actual, expected);
     }
 }

@@ -84,8 +84,11 @@ fn get_context_length(model_id: &str) -> Option<u64> {
         return Some(1_000_000);
     }
 
-    // Claude Sonnet 5 and Opus 5 / Opus 5.5 (1M context)
-    if model_id.starts_with("claude-sonnet-5") || model_id.starts_with("claude-opus-5") {
+    // Claude Sonnet 5, Opus 5 / Opus 5.5, and Haiku 5.5 (1M context)
+    if model_id.starts_with("claude-sonnet-5")
+        || model_id.starts_with("claude-opus-5")
+        || model_id.starts_with("claude-haiku-5-5")
+    {
         return Some(1_000_000);
     }
 
@@ -716,6 +719,14 @@ mod tests {
     fn test_get_context_length_sonnet_5_5() {
         // Claude Sonnet 5.5 has a 1M context window, matching Sonnet 5.
         let actual = get_context_length("claude-sonnet-5-5");
+        let expected = Some(1_000_000);
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn test_get_context_length_haiku_5_5() {
+        // Claude Haiku 5.5 has a 1M context window.
+        let actual = get_context_length("claude-haiku-5-5");
         let expected = Some(1_000_000);
         assert_eq!(actual, expected);
     }
