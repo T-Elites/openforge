@@ -1,6 +1,6 @@
 run:
   # Clone into `tmp/task` dir
-  - git clone --depth=1 --branch main https://github.com/tailcallhq/forgecode .
+  - git clone --depth=1 --branch main https://github.com/T-Elites/openforge .
   - forge workspace init --yes
   - forge workspace sync
   - FORGE_DEBUG_REQUESTS='{{dir}}/context.jsonl' FORGE_SESSION__PROVIDER_ID=open_router FORGE_SESSION__MODEL_ID={{model}} forge -p '{{task}}'
@@ -92,7 +92,7 @@ sources:
       - task: "Like infra I need another crate called - test_infra that looks similar and has a ForgeInfra struct that has test implementations of stuff."
       - task: "Infra query nodes should take Query<Embedding> instead of each param as a separate arg."
       - task: "Add health check endpoints for monitoring"
-      - task: "Examine conversation ID generation and management in domain layer"      
+      - task: "Examine conversation ID generation and management in domain layer"
       - task: "Lets recursively derive Dummy from fake, on Node and its children."
       - task: "Add a new infra component called Reranker. It takes a list of nodes and reranks them."
       - task: "Update the implementations of Cache based on the new trait implementation."
@@ -113,26 +113,26 @@ sources:
       - task: "Move McpToolCache to forge_app dto"
       - task: "based on your understanding of the project, where are the tables created in supbase?"
       - task: "Examine how the truncation functions are called and where the results are used. Identify the call sites and understand the data flow from truncation to final output."
-      - task: "Like ShowCommands, I need ShowModels and ShowConversations"                              
+      - task: "Like ShowCommands, I need ShowModels and ShowConversations"
       - task: "Lets implement a function on SummaryMessage that can merge consecutive calls together. If the nth can be merged with nth-1, then we should remove the nth-1 and insert the new value."
-      - task: "Lets have upload take a glob pattern for upload"      
+      - task: "Lets have upload take a glob pattern for upload"
       - task: "Check this for security issues: eval(user_input)"
       - task: "Update the vector dimension to be 4096"
-      - task: "Fix this - 'docker run tailcallhq/forgecode'"      
+      - task: "Fix this - 'docker run T-Elites/openforge'"
       - task: "Document the adapter registration and discovery mechanism"
-      - task: "There are multiple places where we throw - \"Conversation not found\" how do u suggest we consolidate and reuse."      
-      - task: "Is there a crate for humanizing date time format that we are using?"            
+      - task: "There are multiple places where we throw - \"Conversation not found\" how do u suggest we consolidate and reuse."
+      - task: "Is there a crate for humanizing date time format that we are using?"
       - task: "Lets move the domain compaction transformers into app/compact/transformers. Make sure you move them in bulk."
       - task: "Identify the main entry point (main.rs or equivalent) and understand how the application initializes and starts the server."
-      - task: "Lets use chrono-humanize instead of humantime in forge_main everywhere."      
+      - task: "Lets use chrono-humanize instead of humantime in forge_main everywhere."
       - task: "Look at all the docs in .rs files and remove the args and return info from the docs."
       - task: "Investigate why each approach (1-4) has failed - what are the technical limitations we're hitting with ZLE widgets, terminal control sequences, and shell execution contexts"
-      - task: "as per rust best practices, what would you recommend should we call arbit? and how should the file be structured. Show me the best examples - purest form"            
+      - task: "as per rust best practices, what would you recommend should we call arbit? and how should the file be structured. Show me the best examples - purest form"
       - task: "Explain the flow of authentication in the project. I need to understand it deeply, going from high level to micro details."
       - task: "Research xml.rs in forge_domain and create a plan to add helper functions for common XML operations"
       - task: "Add JWT-based authentication system"
       - task: "How does FinishReason work?"
       - task: "Check what changes were made to api_key.rs conversions and identify why the key field might be getting the wrong value"
       - task: "Trace the flow from skill listing to system prompt generation to identify where the integration is missing or broken"
-      - task: "What could cause memory leaks in long-running sessions?"      
-      - task: "I am not able to make send of these name - DefinitionBatchGenerator DefinitionBatch. I need something much better,"                  
+      - task: "What could cause memory leaks in long-running sessions?"
+      - task: "I am not able to make send of these name - DefinitionBatchGenerator DefinitionBatch. I need something much better,"
