@@ -5,8 +5,6 @@ use serde_json::Value;
 #[derive(Serialize, Clone)]
 pub struct MatrixEntry {
     pub os: &'static str,
-    /// True when this entry can run on the self-hosted Linux homelab runner.
-    pub self_hosted: bool,
     pub target: &'static str,
     pub binary_name: &'static str,
     pub binary_path: &'static str,
@@ -21,32 +19,28 @@ impl Default for ReleaseMatrix {
     fn default() -> Self {
         ReleaseMatrix(vec![
             MatrixEntry {
-                os: "self-hosted",
-                self_hosted: true,
+                os: "ubuntu-latest",
                 target: "x86_64-unknown-linux-musl",
                 binary_name: "forge-x86_64-unknown-linux-musl",
                 binary_path: "target/x86_64-unknown-linux-musl/release/forge",
                 cross: "true",
             },
             MatrixEntry {
-                os: "self-hosted",
-                self_hosted: true,
+                os: "ubuntu-latest",
                 target: "aarch64-unknown-linux-musl",
                 binary_name: "forge-aarch64-unknown-linux-musl",
                 binary_path: "target/aarch64-unknown-linux-musl/release/forge",
                 cross: "true",
             },
             MatrixEntry {
-                os: "self-hosted",
-                self_hosted: true,
+                os: "ubuntu-latest",
                 target: "x86_64-unknown-linux-gnu",
                 binary_name: "forge-x86_64-unknown-linux-gnu",
                 binary_path: "target/x86_64-unknown-linux-gnu/release/forge",
                 cross: "false",
             },
             MatrixEntry {
-                os: "self-hosted",
-                self_hosted: true,
+                os: "ubuntu-latest",
                 target: "aarch64-unknown-linux-gnu",
                 binary_name: "forge-aarch64-unknown-linux-gnu",
                 binary_path: "target/aarch64-unknown-linux-gnu/release/forge",
@@ -54,7 +48,6 @@ impl Default for ReleaseMatrix {
             },
             MatrixEntry {
                 os: "macos-latest",
-                self_hosted: false,
                 target: "x86_64-apple-darwin",
                 binary_name: "forge-x86_64-apple-darwin",
                 binary_path: "target/x86_64-apple-darwin/release/forge",
@@ -62,7 +55,6 @@ impl Default for ReleaseMatrix {
             },
             MatrixEntry {
                 os: "macos-latest",
-                self_hosted: false,
                 target: "aarch64-apple-darwin",
                 binary_name: "forge-aarch64-apple-darwin",
                 binary_path: "target/aarch64-apple-darwin/release/forge",
@@ -70,7 +62,6 @@ impl Default for ReleaseMatrix {
             },
             MatrixEntry {
                 os: "windows-latest",
-                self_hosted: false,
                 target: "x86_64-pc-windows-msvc",
                 binary_name: "forge-x86_64-pc-windows-msvc.exe",
                 binary_path: "target/x86_64-pc-windows-msvc/release/forge.exe",
@@ -78,15 +69,13 @@ impl Default for ReleaseMatrix {
             },
             MatrixEntry {
                 os: "windows-latest",
-                self_hosted: false,
                 target: "aarch64-pc-windows-msvc",
                 binary_name: "forge-aarch64-pc-windows-msvc.exe",
                 binary_path: "target/aarch64-pc-windows-msvc/release/forge.exe",
                 cross: "false",
             },
             MatrixEntry {
-                os: "self-hosted",
-                self_hosted: true,
+                os: "ubuntu-latest",
                 target: "aarch64-linux-android",
                 binary_name: "forge-aarch64-linux-android",
                 binary_path: "target/aarch64-linux-android/release/forge",

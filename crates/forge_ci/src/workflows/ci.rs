@@ -2,19 +2,14 @@ use gh_workflow::generate::Generate;
 use gh_workflow::*;
 
 use crate::jobs::{self, ReleaseBuilderJob};
-use crate::steps::{HOSTED_LINUX, pull_request_safe_runner, setup_protoc};
+use crate::steps::setup_protoc;
 
 /// Generate the main CI workflow
 pub fn generate_ci_workflow() {
     // Create a basic build job for CI with coverage
     let build_job = Job::new("Build and Test")
-        .runs_on(pull_request_safe_runner())
         .permissions(Permissions::default().contents(Level::Read))
         .add_step(Step::new("Checkout Code").uses("actions", "checkout", "v6"))
-        .add_step(
-            Step::new("Install system dependencies")
-                .run("sudo apt-get update && sudo apt-get install -y libsqlite3-dev"),
-        )
         .add_step(setup_protoc())
         .add_step(Step::toolchain().add_stable())
         .add_step(Step::new("Install cargo-llvm-cov").run("cargo install cargo-llvm-cov"))
@@ -26,13 +21,9 @@ pub fn generate_ci_workflow() {
     // Create a performance test job to ensure zsh rprompt stays fast
     let perf_test_job = Job::new("zsh-rprompt-performance")
         .name("Performance: zsh rprompt")
-        .runs_on(pull_request_safe_runner())
         .permissions(Permissions::default().contents(Level::Read))
         .add_step(Step::new("Checkout Code").uses("actions", "checkout", "v6"))
         .add_step(setup_protoc())
-        .add_step(
-            Step::new("Install zsh").run("sudo apt-get update && sudo apt-get install -y zsh"),
-        )
         .add_step(Step::toolchain().add_stable())
         .add_step(
             Step::new("Run performance benchmark")
@@ -40,7 +31,7 @@ pub fn generate_ci_workflow() {
         );
 
     let draft_release_job = jobs::create_draft_release_job("build");
-    let draft_release_pr_job = jobs::create_draft_release_pr_job().runs_on(HOSTED_LINUX);
+    let draft_release_pr_job = jobs::create_draft_release_pr_job();
     let events = Event::default()
         .push(Push::default().add_branch("main").add_tag("v*"))
         .pull_request(

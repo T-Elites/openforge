@@ -30,7 +30,7 @@ permissions:
 jobs:
   stale:
     name: Stale Issues
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     steps:
     - name: Mark Stale Issues
       uses: actions/stale@v10

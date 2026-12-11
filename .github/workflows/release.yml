@@ -26,7 +26,7 @@ permissions:
 jobs:
   build_release:
     name: build-release
-    runs-on: ${{ (github.event_name == 'pull_request' && matrix.self_hosted) && 'ubuntu-latest' || matrix.os }}
+    runs-on: ${{ matrix.os }}
     permissions:
       contents: write
       pull-requests: write
@@ -36,70 +36,51 @@ jobs:
         - binary_name: forge-x86_64-unknown-linux-musl
           binary_path: target/x86_64-unknown-linux-musl/release/forge
           cross: 'true'
-          os: self-hosted
-          self_hosted: true
+          os: ubuntu-latest
           target: x86_64-unknown-linux-musl
         - binary_name: forge-aarch64-unknown-linux-musl
           binary_path: target/aarch64-unknown-linux-musl/release/forge
           cross: 'true'
-          os: self-hosted
-          self_hosted: true
+          os: ubuntu-latest
           target: aarch64-unknown-linux-musl
         - binary_name: forge-x86_64-unknown-linux-gnu
           binary_path: target/x86_64-unknown-linux-gnu/release/forge
           cross: 'false'
-          os: self-hosted
-          self_hosted: true
+          os: ubuntu-latest
           target: x86_64-unknown-linux-gnu
         - binary_name: forge-aarch64-unknown-linux-gnu
           binary_path: target/aarch64-unknown-linux-gnu/release/forge
           cross: 'true'
-          os: self-hosted
-          self_hosted: true
+          os: ubuntu-latest
           target: aarch64-unknown-linux-gnu
         - binary_name: forge-x86_64-apple-darwin
           binary_path: target/x86_64-apple-darwin/release/forge
           cross: 'false'
           os: macos-latest
-          self_hosted: false
           target: x86_64-apple-darwin
         - binary_name: forge-aarch64-apple-darwin
           binary_path: target/aarch64-apple-darwin/release/forge
           cross: 'false'
           os: macos-latest
-          self_hosted: false
           target: aarch64-apple-darwin
         - binary_name: forge-x86_64-pc-windows-msvc.exe
           binary_path: target/x86_64-pc-windows-msvc/release/forge.exe
           cross: 'false'
           os: windows-latest
-          self_hosted: false
           target: x86_64-pc-windows-msvc
         - binary_name: forge-aarch64-pc-windows-msvc.exe
           binary_path: target/aarch64-pc-windows-msvc/release/forge.exe
           cross: 'false'
           os: windows-latest
-          self_hosted: false
           target: aarch64-pc-windows-msvc
         - binary_name: forge-aarch64-linux-android
           binary_path: target/aarch64-linux-android/release/forge
           cross: 'true'
-          os: self-hosted
-          self_hosted: true
+          os: ubuntu-latest
           target: aarch64-linux-android
     steps:
     - name: Checkout Code
       uses: actions/checkout@v6
-    - name: Setup Rust Toolchain
-      if: ${{ matrix.self_hosted }}
-      uses: actions-rust-lang/setup-rust-toolchain@v1
-      with:
-        toolchain: stable
-        cache: 'false'
-        rustflags: ''
-    - name: Install system dependencies
-      if: ${{ matrix.self_hosted && matrix.cross == 'false' }}
-      run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
     - name: Setup Protobuf Compiler
       if: ${{ matrix.cross == 'false' }}
       uses: arduino/setup-protoc@v3
