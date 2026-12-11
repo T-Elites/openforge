@@ -199,29 +199,29 @@ chmod +x "$INSTALL_PATH"
 rm -rf "$TMP_DIR"
 
 echo ""
-if command -v forge >/dev/null 2>&1; then
-    echo -e "${GREEN}Forge has been successfully installed!${NC}"
-    forge --version 2>/dev/null || true
+echo -e "${GREEN}Forge has been installed to $INSTALL_PATH${NC}"
+"$INSTALL_PATH" --version 2>/dev/null || true
+
+resolved_forge=$(command -v forge 2>/dev/null || true)
+if [ -n "$resolved_forge" ] && [ "$resolved_forge" != "$INSTALL_PATH" ]; then
+    echo -e "${YELLOW}Warning: another forge binary is earlier in PATH: $resolved_forge${NC}"
+fi
+
+if echo "$PATH" | grep -q "$INSTALL_DIR"; then
     echo -e "${BLUE}Run 'forge' to get started.${NC}"
 else
-    echo -e "${GREEN}Forge has been installed to $INSTALL_PATH${NC}"
     echo ""
     echo -e "${YELLOW}The 'forge' command is not in your PATH yet.${NC}"
-
-    if ! echo "$PATH" | grep -q "$INSTALL_DIR"; then
-        echo -e "${BLUE}Add it to your PATH by running:${NC}"
-        if [ -n "$ZSH_VERSION" ]; then
-            echo -e "  echo 'export PATH=\"$INSTALL_DIR:\$PATH\"' >> ~/.zshrc"
-            echo -e "  source ~/.zshrc"
-        elif [ -n "$BASH_VERSION" ]; then
-            echo -e "  echo 'export PATH=\"$INSTALL_DIR:\$PATH\"' >> ~/.bashrc"
-            echo -e "  source ~/.bashrc"
-        elif [ -n "$FISH_VERSION" ]; then
-            echo -e "  fish_add_path $INSTALL_DIR"
-        else
-            echo -e "  export PATH=\"$INSTALL_DIR:\$PATH\""
-        fi
+    echo -e "${BLUE}Add it to your PATH by running:${NC}"
+    if [ -n "$ZSH_VERSION" ]; then
+        echo -e "  echo 'export PATH=\"$INSTALL_DIR:\$PATH\"' >> ~/.zshrc"
+        echo -e "  source ~/.zshrc"
+    elif [ -n "$BASH_VERSION" ]; then
+        echo -e "  echo 'export PATH=\"$INSTALL_DIR:\$PATH\"' >> ~/.bashrc"
+        echo -e "  source ~/.bashrc"
+    elif [ -n "$FISH_VERSION" ]; then
+        echo -e "  fish_add_path $INSTALL_DIR"
     else
-        echo -e "${BLUE}Restart your shell to pick up the new binary.${NC}"
+        echo -e "  export PATH=\"$INSTALL_DIR:\$PATH\""
     fi
 fi
