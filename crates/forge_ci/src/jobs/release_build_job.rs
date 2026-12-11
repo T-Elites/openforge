@@ -32,13 +32,31 @@ impl From<ReleaseBuilderJob> for Job {
                 max_parallel: None,
                 matrix: Some(ReleaseMatrix::default().into()),
             })
-            .runs_on("${{ matrix.os }}")
+            // Pull requests stay on GitHub-hosted runners; trusted pushes,
+            // releases, and schedules use the homelab Linux runner.
+            .runs_on(crate::steps::release_matrix_runner())
             .permissions(
                 Permissions::default()
                     .contents(Level::Write)
                     .pull_requests(Level::Write),
             )
             .add_step(Step::new("Checkout Code").uses("actions", "checkout", "v6"))
+            // The homelab runner image does not ship Rust.
+            .add_step(
+                Step::new("Setup Rust Toolchain")
+                    .uses("actions-rust-lang", "setup-rust-toolchain", "v1")
+                    .add_with(("toolchain", "stable"))
+                    .add_with(("cache", "false"))
+                    .add_with(("rustflags", ""))
+                    .if_condition(Expression::new("${{ matrix.self_hosted }}")),
+            )
+            .add_step(
+                Step::new("Install system dependencies")
+                    .run("sudo apt-get update && sudo apt-get install -y libsqlite3-dev")
+                    .if_condition(Expression::new(
+                        "${{ matrix.self_hosted && matrix.cross == 'false' }}",
+                    )),
+            )
             // Install protobuf compiler for non-cross builds
             // Cross builds install protoc via Cross.toml pre-build commands
             .add_step(
