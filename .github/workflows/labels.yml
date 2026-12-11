@@ -34,6 +34,6 @@ jobs:
     - name: Sync labels
       run: |-
         npx github-label-sync \
-          --access-token ${{ secrets.GITHUB_TOKEN }} \
+          --access-token ${{ secrets.ACTIONS_TOKEN || secrets.GITHUB_TOKEN }} \
           --labels ".github/labels.json" \
           ${{ github.repository }}

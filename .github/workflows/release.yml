@@ -116,3 +116,4 @@ jobs:
         release_id: ${{ github.event.release.id }}
         file: ${{ matrix.binary_name }}
         overwrite: 'true'
+        token: ${{ secrets.ACTIONS_TOKEN || secrets.GITHUB_TOKEN }}

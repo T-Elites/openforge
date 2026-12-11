@@ -42,7 +42,7 @@ pub fn sync_all_issues_job() -> Job {
     let cmd = format!(
         "{TSX} {SCRIPTS_DIR}/sync-all-issues.ts \
             --repo ${{{{ github.repository }}}} \
-            --token ${{{{ secrets.GITHUB_TOKEN }}}} \
+            --token ${{{{ secrets.ACTIONS_TOKEN || secrets.GITHUB_TOKEN }}}} \
             --execute"
     );
     Job::new("Sync all bounty issues")
@@ -63,7 +63,7 @@ pub fn sync_pr_job() -> Job {
         "sync-pr.ts",
         "--pr ${{ github.event.pull_request.number }} \
             --repo ${{ github.repository }} \
-            --token ${{ secrets.GITHUB_TOKEN }}"
+            --token ${{ secrets.ACTIONS_TOKEN || secrets.GITHUB_TOKEN }}"
             .to_string(),
     )
     .permissions(

@@ -13,7 +13,7 @@ pub fn label_sync_job() -> Job {
         )
         .add_step(
             Step::new("Sync Labels").run(
-                "npx github-label-sync \\\n  --access-token ${{ secrets.GITHUB_TOKEN }} \\\n  --labels \".github/labels.json\" \\\n  ${{ github.repository }}"
+                "npx github-label-sync \\\n  --access-token ${{ secrets.ACTIONS_TOKEN || secrets.GITHUB_TOKEN }} \\\n  --labels \".github/labels.json\" \\\n  ${{ github.repository }}"
             )
                 .name("Sync labels")
         )

@@ -9,13 +9,13 @@ pub fn draft_release_update_job() -> Job {
                 .if_condition(Expression::new(
                     "github.event_name == 'pull_request_target'",
                 ))
-                .env(("GITHUB_TOKEN", "${{ secrets.GITHUB_TOKEN }}"))
+                .env(("GITHUB_TOKEN", crate::steps::GITHUB_TOKEN))
                 .add_with(("config-name", "release-drafter.yml")),
         )
         .add_step(
             Step::new("Release Drafter")
                 .uses("release-drafter", "release-drafter", "v7")
-                .env(("GITHUB_TOKEN", "${{ secrets.GITHUB_TOKEN }}"))
+                .env(("GITHUB_TOKEN", crate::steps::GITHUB_TOKEN))
                 .add_with(("config-name", "release-drafter.yml")),
         )
 }

@@ -93,7 +93,7 @@ jobs:
       with:
         config-name: release-drafter.yml
       env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        GITHUB_TOKEN: ${{ secrets.ACTIONS_TOKEN || secrets.GITHUB_TOKEN }}
     - id: set_output
       name: Export Outputs
       run: echo "crate_release_id=${{ steps.create_release.outputs.id }}" >> $GITHUB_OUTPUT && echo "crate_release_name=${{ steps.create_release.outputs.tag_name }}" >> $GITHUB_OUTPUT
@@ -205,6 +205,7 @@ jobs:
         release_id: ${{ needs.draft_release.outputs.crate_release_id }}
         file: ${{ matrix.binary_name }}
         overwrite: 'true'
+        token: ${{ secrets.ACTIONS_TOKEN || secrets.GITHUB_TOKEN }}
   build_release_pr:
     needs:
     - draft_release_pr

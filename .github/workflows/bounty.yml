@@ -48,7 +48,7 @@ jobs:
     - name: Install npm packages
       run: npm install
     - name: Sync all bounty labels
-      run: npx tsx .github/scripts/bounty/src/sync-all-issues.ts --repo ${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }} --execute
+      run: npx tsx .github/scripts/bounty/src/sync-all-issues.ts --repo ${{ github.repository }} --token ${{ secrets.ACTIONS_TOKEN || secrets.GITHUB_TOKEN }} --execute
   sync-pr:
     name: Sync PR bounty labels
     runs-on: ubuntu-latest
@@ -61,4 +61,4 @@ jobs:
     - name: Install npm packages
       run: npm install
     - name: Sync bounty labels
-      run: npx tsx .github/scripts/bounty/src/sync-pr.ts --pr ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }}
+      run: npx tsx .github/scripts/bounty/src/sync-pr.ts --pr ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --token ${{ secrets.ACTIONS_TOKEN || secrets.GITHUB_TOKEN }}

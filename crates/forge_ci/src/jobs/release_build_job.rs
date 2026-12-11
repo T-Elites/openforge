@@ -94,7 +94,8 @@ impl From<ReleaseBuilderJob> for Job {
                         .uses("xresloader", "upload-to-github-release", "v1")
                         .add_with(("release_id", release_id))
                         .add_with(("file", "${{ matrix.binary_name }}"))
-                        .add_with(("overwrite", "true")),
+                        .add_with(("overwrite", "true"))
+                        .add_with(("token", crate::steps::GITHUB_TOKEN)),
                 );
         }
 

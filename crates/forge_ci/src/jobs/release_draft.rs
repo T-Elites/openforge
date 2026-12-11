@@ -19,7 +19,7 @@ pub fn create_draft_release_job(build_job_id: &str) -> Job {
         .add_step(
             Step::new("Draft Release").uses("release-drafter", "release-drafter", "v7")
                 .id("create_release")
-                .env(("GITHUB_TOKEN", "${{ secrets.GITHUB_TOKEN }}"))
+                .env(("GITHUB_TOKEN", crate::steps::GITHUB_TOKEN))
                 .with(("config-name", "release-drafter.yml")),
         )
         .add_step(
