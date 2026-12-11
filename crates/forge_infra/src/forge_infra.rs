@@ -61,9 +61,8 @@ impl ForgeInfra {
     /// # Arguments
     /// * `cwd` - The working directory for command execution and environment
     ///   resolution
-    /// * `config` - Pre-read application configuration; used only at
-    ///   construction time to initialize infrastructure services
-    /// * `services_url` - Pre-validated URL for the gRPC workspace server
+    /// * `config` - Pre-read application configuration, including an optional
+    ///   Forge services URL
     pub fn new(cwd: PathBuf, config: forge_config::ForgeConfig) -> Self {
         let env = to_environment(cwd.clone());
         let config_infra = Arc::new(ForgeEnvironmentInfra::new(cwd, config.clone()));

@@ -17,8 +17,16 @@ impl<I: HttpInfra + EnvironmentInfra<Config = forge_config::ForgeConfig>> ForgeA
         Self { infra }
     }
 
+    fn services_url(&self) -> anyhow::Result<String> {
+        self.infra.get_config()?.services_url.ok_or_else(|| {
+            anyhow::anyhow!(
+                "Forge services are not configured. Set `services_url` or FORGE_SERVICES_URL."
+            )
+        })
+    }
+
     async fn user_info(&self, api_key: &str) -> anyhow::Result<User> {
-        let services_url = self.infra.get_config()?.services_url;
+        let services_url = self.services_url()?;
         let url = format!("{services_url}{USER_INFO_ROUTE}");
 
         let url = Url::parse(&url)?;
@@ -38,7 +46,7 @@ impl<I: HttpInfra + EnvironmentInfra<Config = forge_config::ForgeConfig>> ForgeA
     }
 
     async fn user_usage(&self, api_key: &str) -> anyhow::Result<UserUsage> {
-        let services_url = self.infra.get_config()?.services_url;
+        let services_url = self.services_url()?;
         let url = Url::parse(&format!("{services_url}{USER_USAGE_ROUTE}"))?;
         let mut headers = HeaderMap::new();
         headers.insert(

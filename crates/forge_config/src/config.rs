@@ -185,11 +185,10 @@ pub struct ForgeConfig {
     /// Number of top results retained after re-ranking in semantic search.
     #[serde(default)]
     pub sem_search_top_k: usize,
-    /// Base URL of the Forge services API used for semantic search and
-    /// indexing.
-    #[serde(default)]
-    #[dummy(expr = "\"https://api.forgecode.dev/api\".to_string()")]
-    pub services_url: String,
+    /// Base URL of the Forge services API used for semantic search,
+    /// indexing, and account usage. When absent, cloud services are disabled.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub services_url: Option<String>,
     /// Maximum number of file extensions included in the agent system prompt.
     #[serde(default)]
     pub max_extensions: usize,
@@ -210,11 +209,6 @@ pub struct ForgeConfig {
     /// Model and provider configuration used for commit message generation.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub commit: Option<ModelConfig>,
-    /// Whether `forge commit` should override `GIT_COMMITTER_NAME` and
-    /// `GIT_COMMITTER_EMAIL` with the Forge identity. Defaults to `true` via
-    /// the embedded `.forge.toml` defaults.
-    #[serde(default)]
-    pub use_forge_committer: bool,
     /// Maximum number of recent commits included as context for commit message
     /// generation.
     #[serde(default)]

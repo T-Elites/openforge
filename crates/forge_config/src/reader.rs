@@ -293,15 +293,15 @@ mod tests {
     }
 
     #[test]
-    fn test_use_forge_committer_defaults_to_true() {
+    fn test_services_url_defaults_to_none() {
         let actual = ConfigReader::default().read_defaults().build().unwrap();
 
-        assert_eq!(actual.use_forge_committer, true);
+        assert_eq!(actual.services_url, None);
     }
 
     #[test]
-    fn test_use_forge_committer_can_be_disabled() {
-        let toml = "use_forge_committer = false\n";
+    fn test_services_url_can_be_configured() {
+        let toml = "services_url = \"https://services.example.com/api/\"\n";
 
         let actual = ConfigReader::default()
             .read_defaults()
@@ -309,6 +309,9 @@ mod tests {
             .build()
             .unwrap();
 
-        assert_eq!(actual.use_forge_committer, false);
+        assert_eq!(
+            actual.services_url,
+            Some("https://services.example.com/api/".to_string())
+        );
     }
 }

@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 use forge_app::dto::ToolsOverview;
 use forge_app::{
     AgentProviderResolver, AgentRegistry, AppConfigService, AuthService, CommandInfra,
@@ -46,8 +46,8 @@ impl ForgeAPI<ForgeServices<ForgeRepo<ForgeInfra>>, ForgeRepo<ForgeInfra>> {
     ///
     /// # Arguments
     /// * `cwd` - The working directory path for environment and file resolution
-    /// * `config` - Pre-read application configuration (from startup)
-    /// * `services_url` - Pre-validated URL for the gRPC workspace server
+    /// * `config` - Pre-read application configuration, including an optional
+    ///   Forge services URL.
     pub fn init(cwd: PathBuf, config: ForgeConfig) -> Self {
         let infra = Arc::new(ForgeInfra::new(cwd, config));
         let repo = Arc::new(ForgeRepo::new(infra.clone()));
@@ -107,12 +107,6 @@ impl<
         diff: Option<String>,
         additional_context: Option<String>,
     ) -> Result<forge_app::CommitResult> {
-        let use_forge_committer = self
-            .services
-            .get_config()
-            .context("Failed to read forge config for commit settings")?
-            .use_forge_committer;
-
         let git_app = GitApp::new(self.services.clone());
         let result = git_app
             .commit_message(max_diff_size, diff, additional_context)
@@ -122,7 +116,7 @@ impl<
             Ok(result)
         } else {
             git_app
-                .commit(result.message, result.has_staged_files, use_forge_committer)
+                .commit(result.message, result.has_staged_files)
                 .await
         }
     }
@@ -266,6 +260,9 @@ impl<
     }
 
     async fn user_info(&self) -> Result<Option<User>> {
+        if self.services.get_config()?.services_url.is_none() {
+            return Ok(None);
+        }
         let provider = self.get_default_provider().await?;
         if let Some(api_key) = provider.api_key() {
             let user_info = self.services.user_info(api_key.as_str()).await?;
@@ -275,6 +272,9 @@ impl<
     }
 
     async fn user_usage(&self) -> Result<Option<UserUsage>> {
+        if self.services.get_config()?.services_url.is_none() {
+            return Ok(None);
+        }
         let provider = self.get_default_provider().await?;
         if let Some(api_key) = provider
             .credential

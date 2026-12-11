@@ -10,7 +10,7 @@ use url::Url;
 /// on first access.
 #[derive(Clone)]
 pub struct ForgeGrpcClient {
-    server_url: String,
+    server_url: Option<String>,
     channel: Arc<Mutex<Option<Channel>>>,
 }
 
@@ -18,8 +18,9 @@ impl ForgeGrpcClient {
     /// Creates a new gRPC client that will lazily connect on first use
     ///
     /// # Arguments
-    /// * `server_url` - The URL of the gRPC server
-    pub fn new(server_url: String) -> Self {
+    /// * `server_url` - The URL of the gRPC server; when absent the client is
+    ///   disabled.
+    pub fn new(server_url: Option<String>) -> Self {
         Self { server_url, channel: Arc::new(Mutex::new(None)) }
     }
 
@@ -34,12 +35,18 @@ impl ForgeGrpcClient {
             return Ok(channel.clone());
         }
 
-        let mut channel = Channel::from_shared(self.server_url.to_string())
+        let server_url = self.server_url.as_ref().ok_or_else(|| {
+            anyhow::anyhow!(
+                "Forge services are not configured. Set `services_url` or FORGE_SERVICES_URL."
+            )
+        })?;
+
+        let mut channel = Channel::from_shared(server_url.to_string())
             .expect("Invalid server URL")
             .concurrency_limit(256);
 
         // Enable TLS for https URLs (webpki-roots is faster than native-roots)
-        if Url::parse(&self.server_url)?.scheme().contains("https") {
+        if Url::parse(server_url)?.scheme().contains("https") {
             let tls_config = tonic::transport::ClientTlsConfig::new().with_webpki_roots();
             channel = channel
                 .tls_config(tls_config)

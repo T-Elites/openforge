@@ -365,7 +365,7 @@ Project-local skills override global ones, which override built-in ones. To scaf
 :workspace-info           # Show workspace details
 ```
 
-After running `:sync`, the AI can search your codebase by meaning rather than exact text matches. Indexing sends file content to the configured workspace server. Set `FORGE_WORKSPACE_SERVER_URL` to point it at your deployment.
+After running `:sync`, the AI can search your codebase by meaning rather than exact text matches. Indexing sends file content to the configured workspace server. Set `FORGE_SERVICES_URL` to point it at your deployment.
 
 ### Quick Reference: All `:` Commands
 
@@ -836,8 +836,7 @@ Override default API endpoints and provider/model settings:
 
 ```bash
 # .env
-FORGE_API_URL=https://api.your-domain.example  # Custom Forge API URL
-FORGE_WORKSPACE_SERVER_URL=http://localhost:8080  # URL for the indexing server
+FORGE_SERVICES_URL=https://api.your-domain.example/  # Forge services API; disabled when unset
 ```
 
 </details>

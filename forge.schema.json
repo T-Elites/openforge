@@ -280,9 +280,11 @@
       "minimum": 0
     },
     "services_url": {
-      "description": "Base URL of the Forge services API used for semantic search and\nindexing.",
-      "type": "string",
-      "default": ""
+      "description": "Base URL of the Forge services API used for semantic search,\nindexing, and account usage. When absent, cloud services are disabled.",
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "session": {
       "description": "Default model and provider configuration used when not overridden by\nindividual agents.",
@@ -364,11 +366,6 @@
           "type": "null"
         }
       ]
-    },
-    "use_forge_committer": {
-      "description": "Whether `forge commit` should override `GIT_COMMITTER_NAME` and\n`GIT_COMMITTER_EMAIL` with the Forge identity. Defaults to `true` via\nthe embedded `.forge.toml` defaults.",
-      "type": "boolean",
-      "default": false
     },
     "use_text_patch_fallback": {
       "description": "Switches patch replacement fallback from the legacy fuzzy-search range\nlookup to the newer text-patch gRPC API.\nDefaults to `false` so patching continues to use the legacy fallback\nbehavior unless explicitly enabled in `forge.toml`.",

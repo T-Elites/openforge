@@ -21,7 +21,7 @@ max_tool_failure_per_turn = 3
 model_cache_ttl_secs = 604800
 restricted = false
 sem_search_top_k = 10
-services_url = "https://api.forgecode.dev/"
+# services_url = "https://your-forge-services.example/api/"
 terminal_context = false
 tool_supported = true
 tool_timeout_secs = 300
@@ -33,7 +33,6 @@ currency_symbol = "$"
 currency_conversion_rate = 1.0
 subagents = true
 auto_install_vscode_extension = true
-use_forge_committer = true
 use_text_patch_fallback = false
 
 [retry]
