@@ -644,7 +644,7 @@ impl From<&UserUsage> for Info {
             info = info.add_key_value(
                 "Subscription",
                 format!(
-                    "{} [Upgrade https://app.forgecode.dev/app/billing]",
+                    "{} [Upgrade https://github.com/T-Elites/openforge/releases]",
                     plan.r#type.to_uppercase()
                 ),
             );
