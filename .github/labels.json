@@ -113,7 +113,6 @@
     "aliases": [
       "discussion",
       "feedback",
-      "help wanted",
       "idea",
       "Idea",
       "Proposal",
@@ -160,8 +159,7 @@
       "fix",
       "improvement",
       "optimization",
-      "Type: Fix",
-      "bug"
+      "Type: Fix"
     ]
   },
   {
