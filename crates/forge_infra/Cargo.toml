@@ -5,7 +5,6 @@ edition.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-forge_snaps.workspace = true
 forge_fs.workspace = true
 anyhow.workspace = true
 async-trait.workspace = true
@@ -33,7 +32,6 @@ forge_walker.workspace = true
 forge_eventsource.workspace = true
 glob.workspace = true
 futures.workspace = true
-libsqlite3-sys = { version = "0.38.0", features = ["bundled"] }
 chrono = { version = "0.4", features = ["serde"] }
 cacache = { version = "13.1.0", features = ["tokio-runtime"], default-features = false }
 serde.workspace = true

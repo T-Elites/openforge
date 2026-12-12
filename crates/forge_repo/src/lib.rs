@@ -1,3 +1,4 @@
+use libsqlite3_sys as _;
 mod agent;
 mod agent_definition;
 mod context_engine;

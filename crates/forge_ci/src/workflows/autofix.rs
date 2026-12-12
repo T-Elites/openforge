@@ -26,7 +26,7 @@ pub fn generate_autofix_workflow() {
         .add_step(Step::new("Autofix").uses(
             "autofix-ci",
             "action",
-            "7a166d7532b277f34e16238930461bf77f9d7ed8",
+            "c5b2d67aa2274e7b5a18224e8171550871fc7e4a",
         ));
 
     let events = Event::default()
