@@ -26,7 +26,6 @@ anyhow.workspace = true
 bstr.workspace = true
 forge_domain.workspace = true
 lazy_static.workspace = true
-dirs.workspace = true
 
 # Platform-specific dependencies
 [target.'cfg(not(target_os = "android"))'.dependencies]
@@ -34,6 +33,7 @@ machineid-rs.workspace = true
 
 [target.'cfg(target_os = "android")'.dependencies]
 uuid.workspace = true
+dirs.workspace = true
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt", "time", "test-util"] }
