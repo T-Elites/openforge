@@ -1403,7 +1403,6 @@ dependencies = [
  "crossterm_winapi",
  "derive_more",
  "document-features",
- "filedescriptor",
  "mio",
  "parking_lot",
  "rustix 1.1.4",
@@ -2177,17 +2176,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "filedescriptor"
-version = "0.8.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e40758ed24c9b2eeb76c35fb0aebc66c626084edd827e07e1552279814c6682d"
-dependencies = [
- "libc",
- "thiserror 1.0.69",
- "winapi",
-]
-
-[[package]]
 name = "filetime"
 version = "0.2.29"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2421,7 +2409,6 @@ dependencies = [
  "indexmap 2.14.2",
  "insta",
  "is_ci",
- "lazy_static",
  "merge",
  "nom",
  "pretty_assertions",
@@ -2444,7 +2431,6 @@ dependencies = [
 name = "forge_embed"
 version = "0.1.0"
 dependencies = [
- "anyhow",
  "handlebars",
  "include_dir",
 ]
@@ -2513,7 +2499,6 @@ dependencies = [
  "cacache",
  "chrono",
  "diesel",
- "diesel_migrations",
  "dirs",
  "dotenvy",
  "fake",
@@ -2603,7 +2588,6 @@ dependencies = [
  "merge",
  "nu-ansi-term",
  "nucleo",
- "nucleo-picker",
  "num-format",
  "open",
  "pretty_assertions",
@@ -2722,7 +2706,6 @@ dependencies = [
  "crossterm 0.29.0",
  "derive_setters",
  "nucleo",
- "nucleo-picker",
  "pretty_assertions",
  "rustyline",
  "tracing",
@@ -2847,7 +2830,6 @@ dependencies = [
 name = "forge_tool_macros"
 version = "0.1.0"
 dependencies = [
- "proc-macro2",
  "quote",
  "syn 3.0.9",
 ]
@@ -5678,28 +5660,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ncp-engine"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2550888c72a8a6f7a800e51b82d9f31231419f1b1e0734b4051c7ed0fcf2b29a"
-dependencies = [
- "ncp-matcher",
- "parking_lot",
- "rayon",
-]
-
-[[package]]
-name = "ncp-matcher"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a2e6aa4bc41a66ec0cfe0b1665e62f1834b3d1e9079a8fc2c1284e4892daf9c1"
-dependencies = [
- "memchr",
- "unicode-normalization",
- "unicode-segmentation",
-]
-
-[[package]]
 name = "new_debug_unreachable"
 version = "1.0.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5791,20 +5751,6 @@ checksum = "bf33f538733d1a5a3494b836ba913207f14d9d4a1d3cd67030c5061bdd2cac85"
 dependencies = [
  "memchr",
  "unicode-segmentation",
-]
-
-[[package]]
-name = "nucleo-picker"
-version = "0.12.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5b6287f5340a5d08d7153120d8975ba7cbd4f28ccb7f5f1fbf44fb999db1f62a"
-dependencies = [
- "crossterm 0.29.0",
- "memchr",
- "ncp-engine",
- "parking_lot",
- "unicode-segmentation",
- "unicode-width 0.2.3",
 ]
 
 [[package]]

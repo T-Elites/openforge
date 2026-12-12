@@ -1,74 +1,105 @@
 name-template: "v$RESOLVED_VERSION"
 tag-template: "v$RESOLVED_VERSION"
 categories:
+  - type: "pre-exclude"
+    when:
+      label: "release: skip changelog"
+
   - title: "🚀 Features"
-    labels:
-      - "type: feature"
+    semver-increment: "minor"
+    when:
+      labels:
+        - "type: feature"
 
   - title: "📝 Documentation"
-    labels:
-      - "type: docs"
+    when:
+      labels:
+        - "type: docs"
 
   - title: "🐛 Bug Fixes"
-    labels:
-      - "type: bug"
-      - "type: fix"
-      - "type: provider"
+    when:
+      labels:
+        - "type: bug"
+        - "type: fix"
+        - "type: provider"
 
   - title: "🚀 Performance"
-    labels:
-      - "type: performance"
+    when:
+      labels:
+        - "type: performance"
 
   - title: "🧰 Maintenance"
-    labels:
-      - "type: chore"
-      - "type: testing"
-      - "type: refactor"
-      - "ratatui"
+    when:
+      labels:
+        - "type: chore"
+        - "type: testing"
+        - "type: refactor"
+        - "ratatui"
 
   - title: "💥 Breaking Changes"
-    labels:
-      - "release: breaking"
+    semver-increment: "major"
+    when:
+      labels:
+        - "release: breaking"
 
   - title: "🔒 Security"
-    labels:
-      - "type: security"
+    when:
+      labels:
+        - "type: security"
+
+  - type: "version-resolver"
+    semver-increment: "major"
+    when:
+      conventional:
+        breaking: true
+
+  - type: "version-resolver"
+    semver-increment: "minor"
+    when:
+      conventional:
+        type: "feat"
+
+  - type: "version-resolver"
+    semver-increment: "minor"
+    when:
+      conventional:
+        type: "feature"
+
+  - type: "version-resolver"
+    semver-increment: "patch"
+    when:
+      conventional:
+        type: "fix"
+
+  - type: "version-resolver"
+    semver-increment: "patch"
+    when:
+      conventional:
+        type: "perf"
+
+  - type: "version-resolver"
+    semver-increment: "patch"
+    when:
+      conventional:
+        type: "chore"
+
+  - type: "version-resolver"
+    semver-increment: "patch"
+    when:
+      conventional:
+        type: "docs"
+
+  - type: "version-resolver"
+    semver-increment: "patch"
+    when:
+      conventional:
+        type: "refactor"
+
+  - type: "version-resolver"
+    semver-increment: "patch"
 
 change-template: "- $TITLE @$AUTHOR (#$NUMBER)"
 change-title-escapes: '\<*_&' # You can add # and @ to disable mentions, and add ` to disable code blocks.
-
-version-resolver:
-  major:
-    labels:
-      - "release: breaking"
-  minor:
-    labels:
-      - "type: feature"
-    # Add direct commit message pattern matching for features
-    commits:
-      - "feat:"
-      - "feature:"
-  patch:
-    labels:
-      - "type: fix"
-      - "type: performance"
-      - "type: chore"
-      - "type: docs"
-      - "type: bug"
-      - "type: testing"
-      - "type: refactor"
-      - "type: provider"
-    # Add direct commit message pattern matching for patches
-    commits:
-      - "fix:"
-      - "perf:"
-      - "chore:"
-      - "docs:"
-      - "refactor:"
-  default: patch
-
-exclude-labels:
-  - "release: skip changelog"
 
 template: |
   ## Changes

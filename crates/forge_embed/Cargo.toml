@@ -7,4 +7,3 @@ rust-version.workspace = true
 [dependencies]
 include_dir.workspace = true
 handlebars.workspace = true
-anyhow.workspace = true

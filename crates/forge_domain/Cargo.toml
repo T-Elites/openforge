@@ -26,19 +26,18 @@ uuid.workspace = true
 tracing.workspace = true
 url.workspace = true
 merge.workspace = true
-serde_yml.workspace = true
 forge_template.workspace = true
 base64.workspace = true
 derive-getters = "0.5.0"
 regex.workspace = true
 forge_tool_macros.workspace = true
-lazy_static = "1.5.0"
 convert_case.workspace = true
 forge_json_repair.workspace = true
 glob.workspace = true
 fake = { version = "5.1.0", features = ["derive"] }
 
 [dev-dependencies]
+serde_yml.workspace = true
 forge_test_kit = { workspace = true, features = ["json"] }
 insta = { workspace = true, features = ["yaml"] }
 pretty_assertions.workspace = true

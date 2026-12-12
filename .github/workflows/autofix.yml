@@ -41,8 +41,9 @@ jobs:
     - name: Install SQLite
       run: sudo apt-get install -y libsqlite3-dev
     - name: Setup Protobuf Compiler
-      uses: arduino/setup-protoc@v3
+      uses: eifinger/setup-protoc@v1
       with:
+        version: '28.3'
         repo-token: ${{ secrets.GITHUB_TOKEN }}
     - name: Setup Rust Toolchain
       uses: actions-rust-lang/setup-rust-toolchain@v1
