@@ -9,7 +9,11 @@ anyhow.workspace = true
 bstr.workspace = true
 colored.workspace = true
 console.workspace = true
-crossterm = "0.29.0"
+# `use-dev-tty` switches crossterm from mio/kqueue to poll(2) on Unix.
+# macOS kqueue rejects `/dev/tty` with EINVAL, which breaks Zsh plugin
+# pickers (`</dev/tty`) and piped-stdin invocations with
+# "Failed to initialize input reader".
+crossterm = { version = "0.29.0", features = ["use-dev-tty"] }
 derive_setters.workspace = true
 nucleo.workspace = true
 rustyline.workspace = true
