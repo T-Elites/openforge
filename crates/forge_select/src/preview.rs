@@ -1,10 +1,11 @@
 use std::collections::BTreeSet;
-use std::io::{self, Write};
+use std::io::{self, IsTerminal, Write};
 use std::process::{Command, Stdio};
 use std::sync::Arc;
 use std::time::Duration;
 use std::{cmp, fmt};
 
+use anyhow::Context as _;
 use bstr::ByteSlice;
 use crossterm::cursor::{Hide, MoveTo, MoveToColumn, MoveUp, Show};
 use crossterm::event::{
@@ -286,6 +287,54 @@ pub fn run_select_ui(options: SelectUiOptions) -> anyhow::Result<Option<String>>
     Ok(run_select_ui_values(options)?.and_then(|values| values.into_iter().next()))
 }
 
+/// Pre-initializes the process-wide terminal event reader used by selectors.
+///
+/// Crossterm builds its event source lazily on the first poll and, if that
+/// construction fails (for example because the process has run out of file
+/// descriptors), it keeps the failed state for the rest of the process
+/// lifetime. Every later selector then reports "Failed to initialize input
+/// reader". Calling this while the process is still starting avoids that
+/// permanent failure mode.
+pub fn prewarm_input_reader() {
+    if std::io::stdin().is_terminal() {
+        let _ = event::poll(Duration::ZERO);
+    }
+}
+
+/// Verifies that the selector can read keyboard input from a terminal.
+///
+/// Crossterm borrows standard input when it is a terminal and falls back to
+/// `/dev/tty` otherwise. Checking this before the UI is drawn turns a failed
+/// terminal lookup into an actionable error instead of leaving a partially
+/// rendered picker behind.
+#[cfg(unix)]
+fn ensure_terminal_input() -> anyhow::Result<()> {
+    if std::io::stdin().is_terminal() {
+        return Ok(());
+    }
+
+    std::fs::OpenOptions::new()
+        .read(true)
+        .write(true)
+        .open("/dev/tty")
+        .map(|_| ())
+        .map_err(|error| {
+            anyhow::anyhow!(
+                "the selector needs an interactive terminal, but standard input is not a \
+                 terminal and /dev/tty could not be opened ({error})"
+            )
+        })
+}
+
+#[cfg(not(unix))]
+fn ensure_terminal_input() -> anyhow::Result<()> {
+    if std::io::stdin().is_terminal() {
+        return Ok(());
+    }
+
+    anyhow::bail!("the selector needs an interactive terminal")
+}
+
 fn run_select_ui_values(options: SelectUiOptions) -> anyhow::Result<Option<Vec<String>>> {
     let SelectUiOptions {
         prompt,
@@ -303,6 +352,8 @@ fn run_select_ui_values(options: SelectUiOptions) -> anyhow::Result<Option<Vec<S
     if data_rows.is_empty() {
         return Ok(None);
     }
+
+    ensure_terminal_input()?;
 
     let mut matcher = Nucleo::new(NucleoConfig::DEFAULT, Arc::new(|| {}), None, 1);
     let injector = matcher.injector();
@@ -322,6 +373,14 @@ fn run_select_ui_values(options: SelectUiOptions) -> anyhow::Result<Option<Vec<S
     let _ = matcher.tick(50);
 
     let guard = TerminalGuard::enter()?;
+    // Build crossterm's process-wide event source before drawing anything.
+    // Crossterm caches a failed initialization for the rest of the process
+    // lifetime, so surfacing it here keeps a broken picker off the screen and
+    // produces a readable error instead of a selector that stops responding.
+    event::poll(Duration::ZERO).context(
+        "Failed to initialize the selector's terminal input reader; the picker \
+         requires an interactive terminal",
+    )?;
     let mut stderr = io::BufWriter::new(io::stderr());
     let prompt = prompt.unwrap_or_else(|| "❯ ".to_string());
     let preview_command = preview.unwrap_or_default();
@@ -433,8 +492,10 @@ fn run_select_ui_values(options: SelectUiOptions) -> anyhow::Result<Option<Vec<S
             needs_render = false;
         }
 
-        if event::poll(Duration::from_millis(250))? {
-            match event::read()? {
+        if event::poll(Duration::from_millis(250))
+            .context("Failed to read terminal input for the selector")?
+        {
+            match event::read().context("Failed to read terminal input for the selector")? {
                 // On Windows, crossterm reports key Release events in addition
                 // to Press/Repeat (Unix reports only Press). Ignore Release so
                 // a stray Release — notably the Release of the Enter key that

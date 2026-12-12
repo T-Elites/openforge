@@ -102,6 +102,14 @@ async fn run() -> Result<()> {
         }
     }
 
+    // Initialize the selector's terminal event reader before the process opens
+    // network connections and other resources. Crossterm caches a failed
+    // input-reader initialization for the lifetime of the process, which would
+    // otherwise make `:model` fail sporadically later in the session.
+    if (cli.subcommands.is_none() || is_select) && std::io::stdin().is_terminal() {
+        forge_select::prewarm_input_reader();
+    }
+
     // Read and validate configuration at startup so any errors are surfaced
     // immediately rather than silently falling back to defaults at runtime.
     let config =

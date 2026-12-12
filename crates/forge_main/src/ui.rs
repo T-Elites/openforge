@@ -116,6 +116,34 @@ pub struct UI<A: ConsoleWriter, F: Fn(ForgeConfig) -> A> {
     _guard: forge_tracker::Guard,
 }
 
+/// Returns a display label for every model, disambiguating models that share
+/// a friendly name.
+///
+/// Some providers (notably GitHub Copilot) expose several snapshots of the
+/// same model under one display name. The model picker drops the id column, so
+/// without the appended id those rows would look like exact duplicates.
+fn model_labels(models: &[forge_api::Model]) -> Vec<String> {
+    let mut name_counts: HashMap<&str, usize> = HashMap::new();
+    for model in models {
+        let name = model.name.as_deref().unwrap_or(model.id.as_str());
+        *name_counts.entry(name).or_default() += 1;
+    }
+
+    models
+        .iter()
+        .map(|model| {
+            let id = model.id.as_str();
+            match model.name.as_deref() {
+                Some(name) if name_counts.get(name).copied().unwrap_or(0) > 1 => {
+                    format!("{name} ({id})")
+                }
+                Some(name) => name.to_string(),
+                None => id.to_string(),
+            }
+        })
+        .collect()
+}
+
 impl<A: API + ConsoleWriter + 'static, F: Fn(ForgeConfig) -> A + Send + Sync> UI<A, F> {
     /// Writes a line to the console output
     /// Takes anything that implements ToString trait
@@ -2949,11 +2977,12 @@ impl<A: API + ConsoleWriter + 'static, F: Fn(ForgeConfig) -> A + Send + Sync> UI
         let mut info = Info::new();
         for pm in &all_provider_models {
             let provider_display = pm.provider_id.to_string();
-            for model in &pm.models {
+            let labels = model_labels(&pm.models);
+            for (model, label) in pm.models.iter().zip(labels) {
                 let id = model.id.to_string();
                 info = info
                     .add_title(&id)
-                    .add_key_value("Model", model.name.as_ref().unwrap_or(&id))
+                    .add_key_value("Model", label)
                     .add_key_value("Provider", &provider_display);
 
                 if let Some(limit) = model.context_length {
@@ -5214,8 +5243,51 @@ impl<A: API + ConsoleWriter + 'static, F: Fn(ForgeConfig) -> A + Send + Sync> UI
 
 #[cfg(test)]
 mod tests {
+    use pretty_assertions::assert_eq;
+
+    use super::*;
+
     // Note: Tests for confirm_delete_conversation are disabled because
     // ForgeSelect::confirm is not easily mockable in the current
     // architecture. The functionality is tested through integration tests
     // instead.
+
+    fn fixture_model(id: &str, name: Option<&str>) -> forge_api::Model {
+        let model = forge_api::Model::new(id);
+        match name {
+            Some(name) => model.name(name.to_string()),
+            None => model,
+        }
+    }
+
+    #[test]
+    fn test_model_labels_disambiguates_models_with_the_same_name() {
+        let fixture = vec![
+            fixture_model("gpt-4o", Some("GPT-4o")),
+            fixture_model("gpt-4o-2024-11-20", Some("GPT-4o")),
+            fixture_model("gpt-4.1", Some("GPT-4.1")),
+        ];
+
+        let actual = model_labels(&fixture);
+
+        let expected = vec![
+            "GPT-4o (gpt-4o)".to_string(),
+            "GPT-4o (gpt-4o-2024-11-20)".to_string(),
+            "GPT-4.1".to_string(),
+        ];
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn test_model_labels_falls_back_to_id_when_name_is_missing() {
+        let fixture = vec![
+            fixture_model("gpt-4o", None),
+            fixture_model("gpt-4o", Some("GPT-4o")),
+        ];
+
+        let actual = model_labels(&fixture);
+
+        let expected = vec!["gpt-4o".to_string(), "GPT-4o".to_string()];
+        assert_eq!(actual, expected);
+    }
 }

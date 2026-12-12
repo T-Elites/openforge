@@ -321,7 +321,8 @@ impl<S: Services + EnvironmentInfra<Config = forge_config::ForgeConfig>> ForgeAp
                             .provider_auth_service()
                             .refresh_provider_credential(provider)
                             .await?;
-                        let models = services.models(refreshed).await?;
+                        let mut models = services.models(refreshed).await?;
+                        dedupe_models(&mut models);
                         Ok(ProviderModels { provider_id, models })
                     }
                     .await;
@@ -335,5 +336,38 @@ impl<S: Services + EnvironmentInfra<Config = forge_config::ForgeConfig>> ForgeAp
             .await
             .into_iter()
             .collect::<anyhow::Result<Vec<_>>>()
+    }
+}
+
+/// Removes duplicate models, keeping the first occurrence of each model id.
+///
+/// Some provider APIs return the same model more than once, which otherwise
+/// renders as identical rows in the model picker.
+fn dedupe_models(models: &mut Vec<Model>) {
+    let mut seen = std::collections::HashSet::new();
+    models.retain(|model| seen.insert(model.id.clone()));
+}
+
+#[cfg(test)]
+mod tests {
+    use pretty_assertions::assert_eq;
+
+    use super::*;
+
+    #[test]
+    fn test_dedupe_models_keeps_first_occurrence_per_id() {
+        let mut actual = vec![
+            Model::new("gpt-4o").name("GPT-4o".to_string()),
+            Model::new("gpt-4.1").name("GPT-4.1".to_string()),
+            Model::new("gpt-4o").name("GPT-4o duplicate".to_string()),
+        ];
+
+        dedupe_models(&mut actual);
+
+        let expected = vec![
+            Model::new("gpt-4o").name("GPT-4o".to_string()),
+            Model::new("gpt-4.1").name("GPT-4.1".to_string()),
+        ];
+        assert_eq!(actual, expected);
     }
 }
