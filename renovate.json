@@ -8,15 +8,90 @@
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
     "enabled": true,
+    "vulnerabilityFixStrategy": "lowest",
     "addLabels": [
       "security"
     ],
     "minimumReleaseAge": null,
     "internalChecksFilter": "none",
-    "automerge": true,
-    "automergeType": "pr",
-    "automergeStrategy": "squash",
-    "platformAutomerge": false,
-    "ignoreTests": false
-  }
+    "prHourlyLimit": 0,
+    "prConcurrentLimit": 0
+  },
+  "rebaseWhen": "conflicted",
+  "pruneBranchAfterAutomerge": true,
+  "packageRules": [
+    {
+      "description": "Prioritize regular patch updates ahead of minor and major",
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "prPriority": 5
+    },
+    {
+      "description": "Prioritize regular minor updates ahead of major",
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "prPriority": 2
+    },
+    {
+      "description": "Deprioritize regular major updates",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "prPriority": -5
+    },
+    {
+      "description": "Prioritize and automerge patch vulnerability fixes first",
+      "matchJsonata": [
+        "$exists(vulnerabilityFixVersion) or isVulnerabilityAlert = true"
+      ],
+      "matchUpdateTypes": [
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "minimumReleaseAge": null,
+      "internalChecksFilter": "none",
+      "prPriority": 20,
+      "automerge": true,
+      "automergeType": "pr",
+      "automergeStrategy": "squash",
+      "platformAutomerge": false,
+      "ignoreTests": false
+    },
+    {
+      "description": "Prioritize and automerge minor vulnerability fixes when no patch fix exists",
+      "matchJsonata": [
+        "$exists(vulnerabilityFixVersion) or isVulnerabilityAlert = true"
+      ],
+      "matchUpdateTypes": [
+        "minor"
+      ],
+      "minimumReleaseAge": null,
+      "internalChecksFilter": "none",
+      "prPriority": 15,
+      "automerge": true,
+      "automergeType": "pr",
+      "automergeStrategy": "squash",
+      "platformAutomerge": false,
+      "ignoreTests": false
+    },
+    {
+      "description": "Keep major vulnerability fixes open for review (proposed only if no patch/minor fix exists)",
+      "matchJsonata": [
+        "$exists(vulnerabilityFixVersion) or isVulnerabilityAlert = true"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "addLabels": [
+        "security",
+        "major-cve"
+      ],
+      "minimumReleaseAge": null,
+      "prPriority": 10,
+      "automerge": false
+    }
+  ]
 }
